@@ -1,0 +1,11 @@
+importFrom(Rcpp, evalCpp)
+useDynLib(LSMjml, .registration = TRUE)
+
+export(LSMfit, LSMselect, LSMrotate, LSMsim)
+
+importFrom("psych", "polychoric")
+importFrom("pROC","roc")
+importFrom("pROC","multiclass.roc")
+
+S3method(print, LSMfit)
+S3method(print, LSMselect)
