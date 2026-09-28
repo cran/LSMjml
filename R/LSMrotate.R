@@ -1,7 +1,8 @@
-LSMrotate=function(z,w,method="chol"){
+LSMrotate=function(z,w,method=c("echelon","varimax","echelon_step")){
+  method=match.arg(method)
   ndim_z=ncol(w)
   if(ndim_z==1) stop("Rotation is not possible for 1 dimension")
-  if(method=="chol"){
+  if(method=="echelon"){
     rows=1:ndim_z
     cols=c(ndim_z,1:(ndim_z-1))
     w_top=w[rows,cols]
@@ -14,7 +15,7 @@ LSMrotate=function(z,w,method="chol"){
     wt=t(R%*%t(w))
     zt=t(R%*%t(z))
   }
-  if(method=="stepwise"){
+  if(method=="echelon_step"){
     ndim_z=ncol(w)
     if(ndim_z>3) stop("Stepwise rotation is only implemented for 2 or 3 dimensions")
 
@@ -52,5 +53,11 @@ LSMrotate=function(z,w,method="chol"){
       zt=t(R%*%t(z))
     }
   }
+  if(method=="varimax"){
+    R=stats::varimax(w)$rotmat
+    wt=w%*%R
+    zt=z%*%R
+  }
+
     return(list(zt=zt,wt=wt,rotMat=R))
 }

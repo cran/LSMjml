@@ -4,10 +4,10 @@
 \title{
   Fitting Latent Space Item Response Models using Joint Maximum Likelihood Estimation}
 \description{
-  This function fits a Latent Space Item Response Model (LSIRM) with an \code{R} dimensional latent space using penalized  Joint Maximum Likelihood (pJML) or constrained Joint Maxmum Likelihood (cJML) to observed binary or ordinal item scores. }
+  This function fits a Latent Space Item Response Model (LSIRM) with an \code{R} dimensional latent space using penalized Joint Maximum Likelihood (pJML) or constrained Joint Maximum Likelihood (cJML) to observed binary or ordinal item scores. }
 
 \usage{
-LSMfit(X, ndim_z, penalty=NULL, C=NULL, starts=NULL,
+LSMfit(X, ndim_z, penalty=NULL, C=NULL, starts="default",
        tol=.1e-2, silent=FALSE)
 
 }
@@ -21,15 +21,16 @@ LSMfit(X, ndim_z, penalty=NULL, C=NULL, starts=NULL,
   \item{penalty}{The weight for the L2 penalty of pJML. If both \code{penalty} and \code{C} (see below) are
         \code{NULL} (the default), a pJML is used with a weight of 1 (i.e., standard normal prior on all parameters ).}
 
-  \item{C}{The maximum size of the norm of the item parameter vectors. The resulting maximum norm for the person parameter vectors is \code{1/2*C}.}
+  \item{C}{The tuning parameter for cJML that determines the maximum size (Euclidean norm) of the person and item parameter vectors (see \bold{Details}). \code{C} is not itself the maximum norm: the actual maximum norms for the person and item parameter vectors are derived from \code{C} (and from \code{ndim_z} and the number of response categories), as described in \bold{Details}.}
 
-  \item{starts}{Either a list containing starting values for the model parameters (see \bold{details}) or a character string inidcating the method of starting value calculation. The options are:
+  \item{starts}{Either a list containing starting values for the model parameters (see \bold{details}), a character string indicating the method of starting value calculation, or a single positive integer indicating the number of random starting sets to try (see \bold{details}). The character string options are:
         \describe{
-              \item{"wls"}{the starting values are determined from fitting a \code{R+1} dimensional item factor model to the polychoric correlation matrix of \code{X} using weighted least squares}
-              \item{"ml"}{the starting values are determined from fitting a \code{R+1} dimensional linear factor model to the polychoric correlation matrix of \code{X} using normal theory maximum likelihood
-              (default)}
-              \item{"random"}{starting values are drawn from normal distributions.}
-        }}
+              \item{"default"}{starting values are determined by first attempting \code{"ml"} (see below); if this does not succeed, \code{"wls"} is attempted next; if that also does not succeed, \code{20} random starting sets are tried, in the same way as when \code{starts} is set to a positive integer (see below and \bold{details}). Messages are printed to the screen indicating which step is used, unless \code{silent=TRUE}. This is the default.}
+              \item{"wls"}{the starting values are determined by fitting a \code{R+1} dimensional item factor model directly to the ordinal item scores in \code{X}, using a weighted least squares estimator for ordered data (\code{lavaan::cfa} with \code{ordered=TRUE}), which relies on polychoric correlations internally as part of that single estimation step}
+              \item{"ml"}{the starting values are determined by first computing the polychoric correlation matrix of \code{X} (via \code{psych::polychoric}), and then fitting a \code{R+1} dimensional linear factor model to that correlation matrix using normal theory maximum likelihood}
+              \item{"mds"}{The starting values are determined via (metric) multidimensional scaling: an SVD is conducted on the double-centered data matrix.}
+        }
+        If a single positive integer \code{k} is given instead (e.g., \code{starts=10}), \code{k} independent random starting sets are drawn and each is used to fit the model to a loose tolerance of 1 (i.e., \code{tol=1}); the starting set that attains the highest log-likelihood among these \code{k} preliminary fits is then used as the starting values for the actual model fit, run at the tolerance given in argument \code{tol} (see \bold{details}).}
 
   \item{tol}{Convergence criterion: Iterations stop if the difference in loglikelihoods between two subsequent iterations is smaller than this number. Default is .001.}
 
@@ -42,7 +43,10 @@ LSMfit(X, ndim_z, penalty=NULL, C=NULL, starts=NULL,
   For binary \eqn{X_{pi}}, the LISRM by Molenaar and Jeon is given by:
     \deqn{logit(E(X_{pi})) = \theta_p + b_i - (\Sigma_{r=1}^{R} (z_{pr}-w_{ir})^2)^{1/2}}
 
-  where \eqn{\theta_p} is a person intercept, \eqn{b_i} is an item intercept, \eqn{R} denotes the dimension of the latent space, and \eqn{z_{pr}} and \eqn{w_{ir}} are respectively the person and item coordinates in the latent space. The matrix \eqn{\bold{W}} containing the \eqn{w_{ir}} parameters is constrained to an echelon structure (i.e., all elements from the upper triangle of submatrix \eqn{\bold{W}_{1:(R-1),1:(R-1)}} are fixed to 0.  Next, cJML estimation involves constraining the Euclidean norm of person parameter vector \eqn{\tau_{1p}=[\theta_p,z_{p1},z_{p2},...,z_{pK}]} to be equal to \code{C}, and the Euclidean norm of the item parameter vector \eqn{\tau_{2i}=[b_i,w_{i1},w_{i2},...,w_{iK}]} to be equal to \code{1/2*C}. On the contrary, pJML estimation involves adding an L2 regularization penalty for all parameters to the joint likelihood function in such a way that the \code{penalty} parameter can be interpreted as the precision of a 0-centered normal prior on the parameters.
+  where \eqn{\theta_p} is a person intercept, \eqn{b_i} is an item intercept, \eqn{R} denotes the dimension of the latent space, and \eqn{z_{pr}} and \eqn{w_{ir}} are respectively the person and item coordinates in the latent space. The matrix \eqn{\bold{W}} containing the \eqn{w_{ir}} parameters is constrained to an echelon structure (i.e., all elements from the upper triangle of submatrix \eqn{\bold{W}_{1:(R-1),1:(R-1)}} are fixed to 0.  Next, cJML estimation involves constraining the Euclidean norm of the person parameter vector \eqn{\tau_{1p}=[\theta_p,z_{p1},z_{p2},...,z_{pR}]} to be at most \eqn{C_1}, and the Euclidean norm of the item parameter vector \eqn{\tau_{2i}=[b_{i0},b_{i1},...,b_{i(C_i-1)},w_{i1},w_{i2},...,w_{iR}]} to be at most \eqn{C_2}. The bounds \eqn{C_1} and \eqn{C_2} are not set directly by the user; instead, they are both derived from the single tuning parameter \code{C} as
+    \deqn{C_1=\frac{1}{2}C\sqrt{R-1}}
+    \deqn{C_2=C\sqrt{R+C_i-1}}
+  where \eqn{C_i} is the number of response categories of item \eqn{i}. That is, \code{C} tunes how large the person and item parameter vectors are allowed to be; larger values of \code{C} correspond to weaker (less restrictive) constraints. On the contrary, pJML estimation involves adding an L2 regularization penalty for all parameters to the joint likelihood function in such a way that the \code{penalty} parameter can be interpreted as the precision of a normal prior on the parameters.
 
   Using the \code{starts} argument, starting values can be provided in a list containing entries:
   \describe{
@@ -51,13 +55,16 @@ LSMfit(X, ndim_z, penalty=NULL, C=NULL, starts=NULL,
   \item{\code{b0}}{a \code{n} by \code{1} matrix with starting values for \eqn{b_i}}
   \item{\code{theta0}}{a \code{N} by \code{1} matrix with starting values for \eqn{\theta_p}}
   }
-  Alternatively, starting values can be automatically determined by \code{LSMfit}. To this end, the following \code{R+1} factor model wil be fit (omitting the item intercept):
+  Alternatively, starting values can be automatically determined by \code{LSMfit}. To this end, the following \code{R+1} factor model will be fit (omitting the item intercept):
 
   \deqn{g(E(X_{pi}))=\eta_{p0}+\Sigma_{r=1}^{R} \lambda_{ir} \eta_{pr}}
 
-  where the \code{n} by \code{R} matrix of \eqn{\lambda_{ir}} parameters follows the echelon structure above, and \eqn{g(.)} is either the identity link or the probit link (see below). The model above is fit to the polychoric correlation matrix of \eqn{\bold{X}} using either weighted least squares (WLS) estimation with a probit link for \eqn{g(.)} or normal theory maximum likelihood (ML) estimation with an identity link for \eqn{g(.)} (i.e., the polychoric correlation matrix is treated as a pmcc matrix). In both cases, the thresholds of the polychoric correlation matrix are taken as the basis for the starting values of \eqn{b_i}, the factor score estimates of \eqn{\eta_{p0}} are taken as starts for \eqn{\theta_p}, the estimates of \eqn{\eta_{pr}} are taken as the starts for \eqn{z_{pr}}, and the estimates of \eqn{\lambda_{ir}} are taken as a basis for the starting values of \eqn{w_{ir}}. The WLS approach is statistically the most rigorous approach but can be time consuming, while the ML approach is an ad-hoc approach but which is fast and turns out to work well in practice. The ML approach is the default approach to obtain starting values if \code{starts=NULL}. Especially for models with \code{R>2} fitting the factor model above may fail. In that case, \code{LSMfit} automatically switches to random starts.
+  where the \code{n} by \code{R} matrix of \eqn{\lambda_{ir}} parameters follows the echelon structure above, and \eqn{g(.)} is either the identity link or the probit link (see below). For \code{"wls"}, the model above is fit directly to the ordinal item scores in \eqn{\bold{X}} using a weighted least squares (WLS) estimator for ordered data with a probit link for \eqn{g(.)}, which relies on polychoric correlations internally as part of that single estimation step. For \code{"ml"}, the polychoric correlation matrix of \eqn{\bold{X}} is computed first, and the model above is then fit to this matrix using normal theory maximum likelihood (ML) estimation with an identity link for \eqn{g(.)} (i.e., the polychoric correlation matrix is treated as a product-moment correlation matrix). In both cases, the thresholds of the polychoric correlation matrix are taken as the basis for the starting values of \eqn{b_i}, the factor score estimates of \eqn{\eta_{p0}} are taken as starts for \eqn{\theta_p}, the estimates of \eqn{\eta_{pr}} are taken as the starts for \eqn{z_{pr}}, and the estimates of \eqn{\lambda_{ir}} are taken as a basis for the starting values of \eqn{w_{ir}}. The WLS approach is statistically the most rigorous approach but can be time consuming, while the ML approach is an ad-hoc approach but which is fast and turns out to work well in practice. When \code{starts="ml"} or \code{starts="wls"} is requested explicitly, and especially for models with \code{R>2}, fitting the factor model above may fail. In that case, \code{LSMfit} automatically substitutes a single set of random starting values for the requested method, with a warning.
 
-  Ordinal items are internally accomodated by dummy coding the items with more than 2 score levels into \code{C-1} binary variables using a cummulatrive binary coding scheme (see Molenaar & Jeon, in press). Next, the dummy coded variables are submitted to the binary LSIRM above with the \eqn{w_{ir}} parameters equated for dummy coded variables that correspond to the same original items. In the resuling model, the estimates of \eqn{b_i} correspond to the category parameters of a sequential IRT model (Tutz, 1990) which are generally close to those of a graded response IRT model. The number of score levels can be different across items as long as the lowest score is coded 0 for all items
+  The default, \code{starts="default"}, uses a more thorough search instead of relying on this single automatic substitution. First, \code{"ml"} is attempted. If it does not succeed, \code{LSMfit} switches to \code{"wls"}. If \code{"wls"} does not succeed either, \code{LSMfit} switches to trying 20 random starting sets, in the same way as when \code{starts} is set to a positive integer (see below). Messages describing each switch (e.g. \code{starts = "ml" did not succeed; switching to starts = "wls"}) are printed to the screen unless \code{silent=TRUE}.
+
+  \code{starts} can also be set to a positive integer \code{k} (e.g., \code{starts=10}), in which case \code{k} independent random starting sets are generated (in the same way as in the default above) and each is used to fit the model with a tolerance of 1. The candidate that reaches the highest log-likelihood is then used as the starting values for a final fit at the tolerance specified in \code{tol}.
+  Ordinal items are internally accommodated by dummy coding the items with more than 2 score levels into \code{C-1} binary variables using a binary Guttmann expansion (see Tutz, 2020). Next, the dummy coded variables are submitted to the binary LSIRM above with the \eqn{w_{ir}} parameters equated for dummy coded variables that correspond to the same original items. In the resulting model, the estimates correspond closely to that of a graded response IRT model, atlhough the models are strictly not identical. The number of score levels can be different across items as long as the lowest score is coded 0 for all items.
 
 
 
@@ -82,10 +89,9 @@ Chen, Y., Li, X., & Zhang, S. (2019). Joint maximum likelihood estimation for hi
 exploratory item factor analysis. \emph{Psychometrika}, \bold{84(1)}, 124-146.
 https://doi.org/10.1007/s11336-018-9646-5
 
-Molenaar, D., & Jeon, M.J. (in press). Joint maximum likelihood estimation of latent space item response models. \emph{Psychometrika}.
+Molenaar, D., & Jeon, M.J. (2026). Joint maximum likelihood estimation of latent space item response models. \emph{Psychometrika}, \bold{91}(1), 335-359. https://doi.org/10.1017/psy.2025.10068
 
-Tutz, G. (1990). Sequential item response models with an ordered response. \emph{British Journal of Mathematical and Statistical Psychology}, \bold{43(1)}, 39-55.
-https://doi.org/10.1111/j.2044-8317.1990.tb00925.x
+Tutz, G. (2020). On the structure of ordered latent trait models. \emph{Journal of Mathematical Psychology}, \bold{96}, 102346. https://doi.org/10.1016/j.jmp.2020.102346.
 
 }
 \author{ Dylan Molenaar \email{d.molenaar@uva.nl}}

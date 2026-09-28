@@ -12,15 +12,17 @@ LSMsim=function(N,nit,ndim_z,nc=NULL,theta=NULL,b=NULL,z=NULL,w=NULL,gamma=NULL)
   if(is.null(w)){
     w=matrix(stats::rnorm(ndim_z*nit),nit,ndim_z)
 
-    w[,1]=seq(2,-2,length=nit)
-  if(ndim_z>1) for(s in 2:ndim_z) w[,s]=stats::runif(nit,-2,2)
+    if(ndim_z>0){
+      w[,1]=seq(2,-2,length=nit)
+      if(ndim_z>1) for(s in 2:ndim_z) w[,s]=stats::runif(nit,-2,2)
+    }
 }
   if(is.null(gamma)) gamma=2
 
   X=dist=matrix(0,N,nit)
   for(p in 1:N)
     for(i in 1:nit)
-      for(s in 1:ndim_z) dist[p,i]=dist[p,i]+(z[p,s]-w[i,s])^2
+      for(s in seq_len(ndim_z)) dist[p,i]=dist[p,i]+(z[p,s]-w[i,s])^2
 
   if(is.null(b)){
     b=matrix(,max(nc-1)+2,nit)

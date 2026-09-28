@@ -1,7 +1,7 @@
 importFrom(Rcpp, evalCpp)
 useDynLib(LSMjml, .registration = TRUE)
 
-export(LSMfit, LSMselect, LSMrotate, LSMsim)
+export(LSMfit, LSMselect, LSMrotate, LSMsim, LSMboot, LSMdist)
 
 importFrom("psych", "polychoric")
 importFrom("pROC","roc")

@@ -16,7 +16,7 @@ LSMsim(N, nit, ndim_z, nc=NULL, theta=NULL, b=NULL, z=NULL, w=NULL, gamma=NULL)
   \item{nit}{ Number of items}
   \item{ndim_z}{ Number of dimensions of the latent space, \code{R}.}
 
-  \item{nc}{ Vector of length \code{nit} containng the number of response categories for each item. If NULL (the default) all items are simulated to be binary}
+  \item{nc}{ Vector of length \code{nit} containing the number of response categories for each item. If NULL (the default) all items are simulated to be binary}
 
   \item{theta}{ \code{N}-dimensional vector of true person intercepts \eqn{\theta_p}, if NULL these are drawn from a standard normal distribution}
   \item{b}{ \code{nit}-dimensional vector of true item intercepts \eqn{b_p}, if NULL these are drawn from a uniform distribution}
@@ -33,7 +33,7 @@ LSMsim(N, nit, ndim_z, nc=NULL, theta=NULL, b=NULL, z=NULL, w=NULL, gamma=NULL)
 
 }
 \value{
-  An list containing:
+  A list containing:
    \item{ X}{ the simulated data}
    \item{ par}{ a list containing the true parameter values, including \code{wt} and \code{zt}, the rotated     matrices of \eqn{w_{ir}} and \eqn{z_{pr}} parameters.}
    }
@@ -43,8 +43,7 @@ LSMsim(N, nit, ndim_z, nc=NULL, theta=NULL, b=NULL, z=NULL, w=NULL, gamma=NULL)
 Jeon, M., Jin, I. H., Schweinberger, M., & Baugh, S. (2021). Mapping unobserved item–respondent
 interactions: A latent space item response model with interaction map. Psychometrika, 86(2), 378-403. doi:10.1007/s11336-021-09762-5
 
-Molenaar, D., & Jeon, M.J. (in press). Joint maximum likelihood estimation of latent space item response models. \emph{Psychometrika}.
-
+Molenaar, D., & Jeon, M.J. (2026). Joint maximum likelihood estimation of latent space item response models. \emph{Psychometrika}, \bold{91}(1), 335-359. https://doi.org/10.1017/psy.2025.10068
 
 
 }
@@ -67,20 +66,21 @@ Molenaar, D., & Jeon, M.J. (in press). Joint maximum likelihood estimation of la
  wt=dat_obj$par$wt   # rotated w
 
  #fit model
- results=LSMfit(X,2)
+ \dontrun{
+   results=LSMfit(X,2)
 
- #plot the parameter recovery results
- oldpar=par(mfrow=c(2,2))
+   #plot the parameter recovery results
+   oldpar=par(mfrow=c(2,2))
 
- s_p=sign(cor(results$z,zt))          # to correct for sign switches in the plots
- s_i=sign(cor(results$w,wt))
+   s_p=sign(cor(results$z,zt))          # to correct for sign switches in the plots
+   s_i=sign(cor(results$w,wt))
 
- plot(s_p[1,1]*zt[,1],results$z[,1]); abline(0,1)
- plot(s_p[2,2]*zt[,2],results$z[,2]); abline(0,1)
- plot(s_i[1,1]*wt[,1],results$w[,1]); abline(0,1)
- plot(s_i[2,2]*wt[,2],results$w[,2]); abline(0,1)
-
- par(oldpar)
+   plot(s_p[1,1]*zt[,1],results$z[,1]); abline(0,1)
+   plot(s_p[2,2]*zt[,2],results$z[,2]); abline(0,1)
+   plot(s_i[1,1]*wt[,1],results$w[,1]); abline(0,1)
+   plot(s_i[2,2]*wt[,2],results$w[,2]); abline(0,1)
+   par(oldpar)
+  }
 }
 \keyword{models}
 \keyword{multivariate}

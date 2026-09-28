@@ -441,7 +441,7 @@ Rcpp::List update_item0(const arma::mat &theta0, const arma::mat &b0, const arma
     for(int s=0;s<ndim_z;s++) w1.col(s+s)[i]=w.col(s+s)[i]+step[i]*hw.col(s)[i];
     b1.col(0)[i]=b0.col(0)[i]+step[i]*hb[i];
     if(C!=0){
-      tmp_i.row(i)=project_item(arma::join_rows(b1.row(i),w1.row(i)),ndim_z,C,arma::mean(b0.col(1)));
+      tmp_i.row(i)=project_item(arma::join_rows(b1.row(i),w1.row(i)),ndim_z,C,arma::mean(b0.col(0)));
       b1.col(0)=tmp_i.col(0);
       for(int s=0;s<ndim_z;s++) w1.col(s+s)=tmp_i.col(s+s+2);
     }
@@ -451,7 +451,7 @@ Rcpp::List update_item0(const arma::mat &theta0, const arma::mat &b0, const arma
       b1.col(0)[i]=b0.col(0)[i]+step[i]*hb[i];
       for(int s=0;s<ndim_z;s++) w1.col(s+s)[i]=w.col(s+s)[i]+step[i]*hw.col(s)[i];
       if(C!=0){
-        tmp_i.row(i)=project_item(arma::join_rows(b1.row(i),w1.row(i)),ndim_z,C,arma::mean(b0.col(1)));
+        tmp_i.row(i)=project_item(arma::join_rows(b1.row(i),w1.row(i)),ndim_z,C,arma::mean(b0.col(0)));
         b1.col(0)=tmp_i.col(0);
         for(int s=0;s<ndim_z;s++) w1.col(s+s)=tmp_i.col(s+s+2);
       }
@@ -486,7 +486,7 @@ arma::mat update_item(const arma::mat &theta0, const arma::mat &b0, const arma::
     for(int s=0;s<ndim_z;s++) w1.col(s+s)[i]=w.col(s+s)[i]+step*hw.col(s)[i];
     b1.col(0)[i]=b0.col(0)[i]+step*hb[i];
     if(C!=0){
-      tmp_i.row(i)=project_item(arma::join_rows(b1.row(i),w1.row(i)),ndim_z,C,arma::mean(b0.col(1)));
+      tmp_i.row(i)=project_item(arma::join_rows(b1.row(i),w1.row(i)),ndim_z,C,arma::mean(b0.col(0)));
       b1.col(0)=tmp_i.col(0);
       for(int s=0;s<ndim_z;s++) w1.col(s+s)=tmp_i.col(s+s+2);
     }
@@ -496,7 +496,7 @@ arma::mat update_item(const arma::mat &theta0, const arma::mat &b0, const arma::
       b1.col(0)[i]=b0.col(0)[i]+step*hb[i];
       for(int s=0;s<ndim_z;s++) w1.col(s+s)[i]=w.col(s+s)[i]+step*hw.col(s)[i];
       if(C!=0){
-        tmp_i.row(i)=project_item(arma::join_rows(b1.row(i),w1.row(i)),ndim_z,C,arma::mean(b0.col(1)));
+        tmp_i.row(i)=project_item(arma::join_rows(b1.row(i),w1.row(i)),ndim_z,C,arma::mean(b0.col(0)));
         b1.col(0)=tmp_i.col(0);
         for(int s=0;s<ndim_z;s++) w1.col(s+s)=tmp_i.col(s+s+2);
       }

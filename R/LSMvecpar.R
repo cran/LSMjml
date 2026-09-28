@@ -5,7 +5,7 @@ LSMvecpar=function(object){
             object$internal$z,
             object$internal$w,
             object$internal$ndim_z,
-            object$internal$lambda,
+            object$internal$penalty,
             object$internal$C,
             object$internal$X,
             object$internal$U,

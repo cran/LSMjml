@@ -38,7 +38,7 @@ LSMselect=function(X,maxDims=3,nfolds=5,penalty=NULL,C=NULL,starts=NULL,tol=.1,s
   t0=Sys.time()
 
   n_data=length(X[!is.na(X)])
-  all_data_index=(1:n_data)[!is.na(X)]
+  all_data_index=which(!is.na(X))
   size_folds=rep(n_data%/%nfolds,nfolds)
   if((n_data%%nfolds)>0) size_folds[1:(n_data%%nfolds)]=size_folds[1:(n_data%%nfolds)]+1
 
@@ -62,6 +62,7 @@ LSMselect=function(X,maxDims=3,nfolds=5,penalty=NULL,C=NULL,starts=NULL,tol=.1,s
     else {
       if(starts=="wls") starts_all=LSMstarts(X,maxDims,J,nc,random=FALSE,silent=silent)
       if(starts=="ml") starts_all=LSMstartsML(X,maxDims,J,nc,random=FALSE,silent=silent)
+      if(starts=="mds") starts_all=LSMstartsMDS(X,maxDims,J,nc,silent=silent)
       if(starts=="random") starts_all=LSMstarts(X,maxDims,J,nc,random=TRUE,silent=silent)
     }
   } else if(is.list(starts)) starts_all=starts
